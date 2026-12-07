@@ -43,6 +43,18 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                String sch = u.getScheme();
+                boolean web = "http".equals(sch) || "https".equals(sch);
+                if (web && !"appassets.androidplatform.net".equals(u.getHost()) && r.isForMainFrame()) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) {}
+                    return true;
+                }
+                return false;
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
