@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+def cfg = new Properties()
+file('../config.properties').withReader('UTF-8') { cfg.load(it) }
+def p = { k, d -> (cfg.getProperty(k, d) ?: d).trim() }
+
+android {
+    namespace 'com.htmlapk.shell'
+    compileSdk 34
+    defaultConfig {
+        applicationId p('packageName', 'com.example.app')
+        minSdk 21
+        targetSdk 34
+        versionCode p('versionCode', '1').toInteger()
+        versionName p('versionName', '1.0')
+        resValue 'string', 'app_name', p('appName', 'App').replace("'", "\\'").replace('"', '\\"').replace('@', '\\@').replace('?', '\\?')
+        manifestPlaceholders = [orient: p('orientation', 'portrait')]
+        buildConfigField 'boolean', 'FULLSCREEN', p('fullscreen', 'true')
+    }
+    buildFeatures { buildConfig true }
+    sourceSets { main { assets.srcDirs = ['../www'] } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
