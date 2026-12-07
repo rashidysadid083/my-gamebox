@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f3faf6">
+<title>গেম বক্স</title>
+<script>try{if(localStorage.getItem("gamebox.theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<style>
+:root{--bg:#f3faf6;--surface:#ffffff;--ink:#12261b;--mute:#5f7a6b;--line:#d9ebe0;--brand:#1f9d55;--on-brand:#ffffff;--danger:#d93f4c;
+--font:"Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,sans-serif}
+:root[data-theme="dark"]{--bg:#0d1a13;--surface:#15261c;--ink:#e8f5ec;--mute:#8fb09d;--line:#234232;--brand:#3ddc84;--on-brand:#08150e;--danger:#ff6b78;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* হেডার */
+#menu{flex:1;display:flex;flex-direction:column;min-height:0}
+header{display:flex;align-items:center;gap:12px;padding:20px 20px 14px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--brand);display:grid;grid-template:1fr 1fr/1fr 1fr;gap:5px;padding:9px}
+.logo i{background:var(--on-brand);border-radius:3px}.logo i:nth-child(2){opacity:.55}.logo i:nth-child(3){opacity:.55}
+header h1{flex:1;margin:0;font-size:22px;line-height:1.1}
+header h1 small{display:block;font-size:12.5px;font-weight:400;color:var(--mute);margin-top:3px}
+#theme{width:38px;height:38px;border-radius:50%;background:var(--surface);border:1.5px solid var(--line);font-size:17px;flex:none}
+#manage{padding:8px 15px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);font-size:14px;font-weight:600}
+#manage.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+
+/* লঞ্চার গ্রিড */
+#scroll{flex:1;overflow-y:auto;padding:6px 16px 16px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 10px}
+.app{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.sq{position:relative;width:100%;max-width:92px;aspect-ratio:1;border-radius:24%;display:grid;place-items:center;font-size:40px;overflow:hidden;
+box-shadow:0 2px 8px rgba(18,38,27,.14);transition:transform .12s}
+.app:active .sq{transform:scale(.93)}
+.sq img{width:100%;height:100%;object-fit:cover}
+.lbl{font-size:13px;font-weight:500;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app.add .sq{background:transparent;border:2px dashed var(--line);box-shadow:none;color:var(--mute);font-size:30px;overflow:visible}
+.app.add .lbl{color:var(--mute)}
+.badge{position:absolute;top:-6px;width:28px;height:28px;border-radius:50%;display:none;place-items:center;font-size:13px;
+background:var(--surface);border:1.5px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:2}
+.badge.e{right:calc(50% - 52px)}.badge.d{left:calc(50% - 52px);color:var(--danger)}
+.manage .badge{display:grid}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px;padding:30px 20px 6px;line-height:1.6}
+
+footer{padding:12px 20px 16px;text-align:center;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line)}
+footer b{color:var(--ink);font-weight:600;letter-spacing:.2px}
+
+/* গেম স্ক্রিন */
+#stage{flex:1;display:none;flex-direction:column;min-height:0}
+#bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+#back{padding:8px 14px;border-radius:999px;background:var(--bg);font-weight:600;font-size:14px}
+#title{font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#frame{flex:1;border:0;width:100%;background:#fff}
+
+/* শিট */
+#sheet{position:fixed;inset:0;background:rgba(10,12,30,.55);display:none;align-items:flex-end;z-index:10}
+.card{background:var(--surface);width:100%;max-height:94%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-size:19px}
+.f label.t{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.iconrow{display:flex;gap:14px;align-items:center}
+#prev{width:76px;height:76px;flex:none;border-radius:24%;display:grid;place-items:center;font-size:38px;overflow:hidden;box-shadow:0 2px 8px rgba(18,38,27,.14)}
+#prev img{width:100%;height:100%;object-fit:cover}
+.iconctl{flex:1;display:flex;flex-direction:column;gap:8px}
+.iconctl .r{display:flex;gap:8px}
+.ghost{padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;font-weight:600;text-align:center;flex:1}
+#emoji{width:70px;text-align:center;font-size:20px;padding:8px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.sw button.on{border-color:var(--ink)}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12.5px;resize:vertical}
+#err{color:var(--danger);font-size:14px;min-height:18px}
+.btns{display:flex;gap:10px}
+.btns button{flex:1;padding:14px;border-radius:14px;font-weight:700}
+.save{background:var(--brand);color:var(--on-brand)}
+.cancel{background:var(--bg)}
+.hint{font-size:12.5px;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="menu">
+    <header>
+      <div class="logo"><i></i><i></i><i></i><i></i></div>
+      <h1>গেম বক্স<small>তোমার সব গেম এক জায়গায়</small></h1>
+      <button id="theme" aria-label="থিম বদলাও">🌙</button>
+      <button id="manage">ম্যানেজ</button>
+    </header>
+    <div id="scroll"><div id="grid"></div></div>
+    <footer>Created by <b>Sadid Rashidi</b></footer>
+  </div>
+  <div id="stage">
+    <div id="bar"><button id="back">← বক্স</button><span id="title"></span></div>
+    <iframe id="frame" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals"></iframe>
+  </div>
+</div>
+
+<div id="sheet">
+  <div class="card">
+    <h2 id="sheetTitle">নতুন গেম</h2>
+    <div class="f"><label class="t">আইকন</label>
+      <div class="iconrow">
+        <div id="prev"></div>
+        <div class="iconctl">
+          <div class="r"><input id="emoji" maxlength="4" aria-label="ইমোজি"><label class="ghost">🖼️ ছবি দাও<input id="imgFile" type="file" accept="image/*" hidden></label></div>
+          <button class="ghost" id="clrImg" style="display:none">ছবি সরাও</button>
+        </div>
+      </div>
+    </div>
+    <div class="f"><label class="t">আইকনের রং</label><div class="sw" id="sw"></div></div>
+    <div class="f"><label class="t">গেমের নাম</label><input id="name" placeholder="যেমন: টিক ট্যাক টো"></div>
+    <div class="f"><label class="t">গেমের কোড (HTML)</label>
+      <label class="ghost" id="pickLabel" style="display:block">📂 .html ফাইল বেছে নাও<input id="file" type="file" accept=".html,.htm,text/html" hidden></label>
+      <div class="hint" style="margin:8px 0">অথবা কোড পেস্ট করো</div>
+      <textarea id="code" placeholder="&lt;!DOCTYPE html&gt; ..."></textarea>
+    </div>
+    <div id="err"></div>
+    <div class="btns"><button class="cancel" id="cancel">বাতিল</button><button class="save" id="save">সেভ করো</button></div>
+  </div>
+</div>
+
+<script>
+const KEY = 'gamebox.games.v1';
+const COLORS = ['#1f9d55','#34c77b','#0f7a45','#a8e6c1','#f2c94c','#2d9cdb','#eb5757','#9b51e0'];
+const $ = s => document.querySelector(s);
+let games = [], editId = null, tmp = {};
+
+function load(){ try { games = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ games = []; } }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(games)); return true; } catch(e){ return false; } }
+const colorOf = (g, i) => g.color || COLORS[i % COLORS.length];
+
+function iconHTML(g, i){
+  const sq = document.createElement('div'); sq.className = 'sq'; sq.style.background = colorOf(g, i);
+  if(g.img){ const im = document.createElement('img'); im.src = g.img; im.alt = ''; sq.appendChild(im); }
+  else sq.textContent = g.icon || '🎲';
+  return sq;
+}
+
+function render(){
+  const grid = $('#grid'); grid.innerHTML = '';
+  games.forEach((g, i) => {
+    const a = document.createElement('div'); a.className = 'app';
+    a.appendChild(iconHTML(g, i));
+    const l = document.createElement('div'); l.className = 'lbl'; l.textContent = g.name; a.appendChild(l);
+    a.querySelector('.sq').onclick = () => openGame(g, i);
+    l.onclick = () => openGame(g, i);
+    const e = document.createElement('button'); e.className = 'badge e'; e.textContent = '✎'; e.setAttribute('aria-label','এডিট');
+    e.onclick = () => openSheet(g);
+    const d = document.createElement('button'); d.className = 'badge d'; d.textContent = '✕'; d.setAttribute('aria-label','মুছো');
+    d.onclick = () => { if(confirm('"' + g.name + '" মুছে ফেলবে?')){ games.splice(i, 1); persist(); render(); } };
+    a.append(e, d); grid.appendChild(a);
+  });
+  const add = document.createElement('button'); add.className = 'app add';
+  add.innerHTML = '<div class="sq">+</div><div class="lbl">গেম যোগ</div>';
+  add.onclick = () => openSheet(null); grid.appendChild(add);
+  if(!games.length){
+    const e = document.createElement('div'); e.className = 'empty';
+    e.textContent = 'এখনো কোনো গেম নেই। "গেম যোগ"-এ চেপে তোমার প্রথম HTML গেম সেট করো।';
+    grid.appendChild(e);
+  }
+}
+
+function openGame(g, i){
+  $('#menu').style.display = 'none'; $('#stage').style.display = 'flex';
+  $('#title').textContent = (g.img ? '' : (g.icon || '🎲') + ' ') + g.name;
+  $('#frame').srcdoc = g.html;
+}
+function closeGame(){
+  $('#frame').srcdoc = ''; $('#stage').style.display = 'none'; $('#menu').style.display = 'flex';
+}
+
+/* ---------- শিট (যোগ / এডিট) ---------- */
+function paintPrev(){
+  const p = $('#prev'); p.style.background = tmp.color; p.innerHTML = '';
+  if(tmp.img){ const im = document.createElement('img'); im.src = tmp.img; p.appendChild(im); }
+  else p.textContent = tmp.icon || '🎲';
+  $('#clrImg').style.display = tmp.img ? 'block' : 'none';
+  document.querySelectorAll('#sw button').forEach(b => b.classList.toggle('on', b.dataset.c === tmp.color));
+}
+function openSheet(g){
+  editId = g ? g.id : null;
+  tmp = g ? { icon: g.icon, img: g.img || '', color: colorOf(g, games.indexOf(g)) }
+          : { icon: '🎲', img: '', color: COLORS[games.length % COLORS.length] };
+  $('#sheetTitle').textContent = g ? 'গেম এডিট করো' : 'নতুন গেম';
+  $('#name').value = g ? g.name : ''; $('#emoji').value = tmp.icon || '';
+  $('#code').value = ''; $('#file').value = ''; $('#imgFile').value = ''; $('#err').textContent = '';
+  $('#code').placeholder = g ? 'খালি রাখলে আগের কোডই থাকবে' : '<!DOCTYPE html> ...';
+  $('#pickLabel').firstChild.textContent = g ? '📂 নতুন .html ফাইল দিয়ে বদলাও (ঐচ্ছিক)' : '📂 .html ফাইল বেছে নাও';
+  const sw = $('#sw'); sw.innerHTML = '';
+  COLORS.forEach(c => {
+    const b = document.createElement('button'); b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c);
+    b.onclick = () => { tmp.color = c; paintPrev(); }; sw.appendChild(b);
+  });
+  paintPrev(); $('#sheet').style.display = 'flex';
+}
+const closeSheet = () => $('#sheet').style.display = 'none';
+
+$('#emoji').oninput = e => { tmp.icon = e.target.value.trim(); tmp.img = ''; paintPrev(); };
+$('#clrImg').onclick = () => { tmp.img = ''; $('#imgFile').value = ''; paintPrev(); };
+$('#imgFile').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try {
+    const bmp = await createImageBitmap(f), s = Math.min(bmp.width, bmp.height), c = document.createElement('canvas');
+    c.width = c.height = 160;
+    c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 160, 160);
+    tmp.img = c.toDataURL('image/png'); paintPrev();
+  } catch(err){ $('#err').textContent = 'ছবিটা পড়া যায়নি'; }
+};
+$('#file').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    $('#code').value = r.result;
+    if(!$('#name').value) $('#name').value = f.name.replace(/\.html?$/i, '');
+    $('#pickLabel').firstChild.textContent = '✅ ' + f.name;
+  };
+  r.readAsText(f);
+};
+
+$('#save').onclick = () => {
+  const name = $('#name').value.trim(), html = $('#code').value.trim();
+  if(!name) return $('#err').textContent = 'গেমের নাম দাও';
+  const g = editId ? games.find(x => x.id === editId) : null;
+  if(!g && !html) return $('#err').textContent = 'ফাইল বেছে নাও বা কোড পেস্ট করো';
+  const backup = JSON.stringify(games);
+  const data = { name, icon: tmp.icon || '🎲', img: tmp.img, color: tmp.color };
+  if(g) Object.assign(g, data, html ? { html } : {});
+  else games.push({ id: Date.now(), html, ...data });
+  if(!persist()){ games = JSON.parse(backup); return $('#err').textContent = 'জায়গা শেষ! পুরোনো গেম মুছে আবার চেষ্টা করো'; }
+  closeSheet(); render();
+};
+$('#cancel').onclick = closeSheet;
+$('#sheet').onclick = e => { if(e.target.id === 'sheet') closeSheet(); };
+$('#back').onclick = closeGame;
+$('#manage').onclick = () => {
+  const on = $('#menu').classList.toggle('manage');
+  $('#manage').classList.toggle('on', on); $('#manage').textContent = on ? 'শেষ' : 'ম্যানেজ';
+};
+
+/* ---------- থিম: সাদা / ডার্ক ---------- */
+function applyTheme(t){
+  const dark = t === 'dark';
+  if(dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+  $('#theme').textContent = dark ? '☀️' : '🌙';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0d1a13' : '#f3faf6';
+}
+$('#theme').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next); try { localStorage.setItem('gamebox.theme', next); } catch(e){}
+};
+applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+load(); render();
+</script>
+</body>
+</html>
